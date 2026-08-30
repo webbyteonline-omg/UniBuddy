@@ -1,23 +1,48 @@
 import { CheckCircle2, Clock, CalendarIcon, ChevronRight } from "lucide-react";
 import Link from "next/link";
-
-// Mock Data
-const MOCK_DATA = {
-  overallPercent: 84,
-  classesAttended: 42,
-  classesHeld: 50,
-  midsemDays: 12,
-  endsemDays: 45,
-  pendingTodos: 3,
-  deadlines: [
-    { id: "1", title: "OS Project", daysLeft: 2 },
-  ],
-};
+import { createClient } from "@/utils/supabase/server";
 
 export const dynamic = "force-dynamic";
 
-export default function Home() {
-  const { overallPercent, classesAttended, classesHeld, midsemDays, endsemDays, pendingTodos, deadlines } = MOCK_DATA;
+export default async function Home() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+
+  if (!user) {
+    return null; // Handled by middleware redirect
+  }
+
+  // Fetch all necessary data concurrently
+  const [
+    { data: subjects },
+    { data: todos },
+    { data: deadlines },
+    { data: profile }
+  ] = await Promise.all([
+    supabase.from('subjects').select('*').eq('user_id', user.id),
+    supabase.from('todos').select('*').eq('user_id', user.id).eq('completed', false),
+    supabase.from('deadlines').select('*').eq('user_id', user.id).gte('due_date', new Date().toISOString()).order('due_date', { ascending: true }).limit(3),
+    supabase.from('profile_settings').select('*').eq('user_id', user.id).single()
+  ]);
+
+  // Calculations
+  const classesAttended = subjects?.reduce((acc, sub) => acc + (sub.classes_attended || 0), 0) || 0;
+  const classesHeld = subjects?.reduce((acc, sub) => acc + (sub.total_classes || 0), 0) || 0;
+  const overallPercent = classesHeld > 0 ? Math.round((classesAttended / classesHeld) * 100) : 0;
+  
+  const pendingTodos = todos?.length || 0;
+  
+  // Date calculations
+  const calculateDaysLeft = (targetDate: string | null) => {
+    if (!targetDate) return '-';
+    const diff = new Date(targetDate).getTime() - new Date().getTime();
+    return diff > 0 ? Math.ceil(diff / (1000 * 3600 * 24)) : 0;
+  };
+
+  const midsemDays = calculateDaysLeft(profile?.midsem_date);
+  const endsemDays = calculateDaysLeft(profile?.endsem_date);
+
+  const initial = user.email ? user.email.charAt(0).toUpperCase() : 'U';
 
   return (
     <div className="flex flex-col min-h-screen bg-surface-container pb-24">
@@ -25,7 +50,7 @@ export default function Home() {
         <div className="h-14 px-6 flex items-center justify-between">
           <span className="text-[20px] font-medium tracking-tight text-on-surface">Home</span>
           <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
-            <span className="text-on-primary font-bold text-sm">JS</span>
+            <span className="text-on-primary font-bold text-sm">{initial}</span>
           </div>
         </div>
       </header>
@@ -35,7 +60,7 @@ export default function Home() {
           
           {/* Greeting */}
           <div className="flex flex-col gap-1 mt-3">
-            <h1 className="text-[24px] font-semibold tracking-tight text-on-surface">Morning, John.</h1>
+            <h1 className="text-[24px] font-semibold tracking-tight text-on-surface">Morning, {initial}.</h1>
             <p className="text-[16px] text-on-surface-variant">Here is your daily overview.</p>
           </div>
           
@@ -96,7 +121,7 @@ export default function Home() {
               </Link>
               
               {/* Deadline Stat */}
-              {deadlines.map(d => (
+              {deadlines?.map(d => (
                 <Link key={d.id} href="/deadlines" className="p-4 flex items-center gap-4 active:bg-surface-container-highest transition-colors">
                   <div className="w-10 h-10 rounded-full bg-error-container/30 flex items-center justify-center shrink-0">
                     <Clock className="text-error w-5 h-5" />
@@ -104,7 +129,7 @@ export default function Home() {
                   <div className="flex flex-col flex-1 min-w-0">
                     <span className="text-[16px] text-on-surface truncate">{d.title}</span>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="bg-error-container text-on-error-container text-[10px] font-semibold px-1.5 py-0.5 rounded uppercase tracking-wider">Due in {d.daysLeft} days</span>
+                      <span className="bg-error-container text-on-error-container text-[10px] font-semibold px-1.5 py-0.5 rounded uppercase tracking-wider">Due in {calculateDaysLeft(d.due_date)} days</span>
                     </div>
                   </div>
                   <ChevronRight className="text-on-surface-variant w-5 h-5" />
