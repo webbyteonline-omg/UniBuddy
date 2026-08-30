@@ -1,67 +1,118 @@
-import Image from "next/image";
+import { CheckCircle2, Clock, CalendarIcon, ChevronRight } from "lucide-react";
+import Link from "next/link";
+
+// Mock Data
+const MOCK_DATA = {
+  overallPercent: 84,
+  classesAttended: 42,
+  classesHeld: 50,
+  midsemDays: 12,
+  endsemDays: 45,
+  pendingTodos: 3,
+  deadlines: [
+    { id: "1", title: "OS Project", daysLeft: 2 },
+  ],
+};
+
+export const dynamic = "force-dynamic";
 
 export default function Home() {
+  const { overallPercent, classesAttended, classesHeld, midsemDays, endsemDays, pendingTodos, deadlines } = MOCK_DATA;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex flex-col min-h-screen bg-surface-container pb-24">
+      <header className="fixed top-0 inset-x-0 z-50 bg-surface-container/80 backdrop-blur-xl pt-safe">
+        <div className="h-14 px-6 flex items-center justify-between">
+          <span className="text-[20px] font-medium tracking-tight text-on-surface">Home</span>
+          <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center">
+            <span className="text-on-primary font-bold text-sm">JS</span>
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </header>
+
+      <main className="flex-1 relative w-full pt-20 px-6 bg-surface-container">
+        <div className="flex flex-col w-full gap-6 animate-[fade-in_0.3s_ease-out]">
+          
+          {/* Greeting */}
+          <div className="flex flex-col gap-1 mt-3">
+            <h1 className="text-[24px] font-semibold tracking-tight text-on-surface">Morning, John.</h1>
+            <p className="text-[16px] text-on-surface-variant">Here is your daily overview.</p>
+          </div>
+          
+          {/* Hero Stat: Overall Attendance */}
+          <div className="bg-surface-container-high rounded-xl p-6 border border-outline-variant flex flex-col items-center justify-center gap-3 relative overflow-hidden transition-all active:scale-[0.98]">
+            <div className="absolute inset-0 bg-gradient-to-br from-secondary/5 to-transparent pointer-events-none"></div>
+            <div className="text-center z-10">
+              <span className="text-[72px] font-bold leading-none tracking-tighter text-secondary block mb-2">{overallPercent}%</span>
+              <span className="text-[12px] font-semibold text-on-surface-variant uppercase tracking-wider block">Overall Attendance</span>
+            </div>
+            <div className="bg-surface-container-highest px-4 py-2 rounded-full border border-outline-variant z-10 mt-2">
+              <span className="text-[14px] text-on-surface">{classesAttended} / {classesHeld} classes attended</span>
+            </div>
+          </div>
+          
+          {/* Countdown Section */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="bg-surface-container-high rounded-xl p-3 border border-outline-variant flex flex-col gap-1 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-16 h-16 bg-error-container/20 rounded-bl-full pointer-events-none"></div>
+              <div className="flex items-center gap-2">
+                <Clock className="text-error w-5 h-5" />
+                <span className="text-[12px] font-semibold text-on-surface-variant uppercase">Midsem</span>
+              </div>
+              <div className="flex items-baseline gap-1 mt-1">
+                <span className="text-[24px] font-semibold text-on-surface">{midsemDays}</span>
+                <span className="text-[14px] text-on-surface-variant">days</span>
+              </div>
+            </div>
+            
+            <div className="bg-surface-container-high rounded-xl p-3 border border-outline-variant flex flex-col gap-1 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-16 h-16 bg-tertiary-container/20 rounded-bl-full pointer-events-none"></div>
+              <div className="flex items-center gap-2">
+                <CalendarIcon className="text-tertiary w-5 h-5" />
+                <span className="text-[12px] font-semibold text-on-surface-variant uppercase">Endsem</span>
+              </div>
+              <div className="flex items-baseline gap-1 mt-1">
+                <span className="text-[24px] font-semibold text-on-surface">{endsemDays}</span>
+                <span className="text-[14px] text-on-surface-variant">days</span>
+              </div>
+            </div>
+          </div>
+
+          {/* At-a-glance */}
+          <div className="flex flex-col gap-4">
+            <h2 className="text-[20px] font-medium text-on-surface">At a glance</h2>
+            <div className="bg-surface-container-high rounded-xl border border-outline-variant flex flex-col divide-y divide-outline-variant">
+              
+              {/* Todo Stat */}
+              <Link href="/todo" className="p-4 flex items-center gap-4 active:bg-surface-container-highest transition-colors">
+                <div className="w-10 h-10 rounded-full bg-primary-container flex items-center justify-center shrink-0">
+                  <CheckCircle2 className="text-on-primary-container w-5 h-5" />
+                </div>
+                <div className="flex flex-col flex-1 min-w-0">
+                  <span className="text-[16px] text-on-surface truncate">{pendingTodos} todos left today</span>
+                  <span className="text-[14px] text-on-surface-variant truncate">Stay focused</span>
+                </div>
+                <ChevronRight className="text-on-surface-variant w-5 h-5" />
+              </Link>
+              
+              {/* Deadline Stat */}
+              {deadlines.map(d => (
+                <Link key={d.id} href="/deadlines" className="p-4 flex items-center gap-4 active:bg-surface-container-highest transition-colors">
+                  <div className="w-10 h-10 rounded-full bg-error-container/30 flex items-center justify-center shrink-0">
+                    <Clock className="text-error w-5 h-5" />
+                  </div>
+                  <div className="flex flex-col flex-1 min-w-0">
+                    <span className="text-[16px] text-on-surface truncate">{d.title}</span>
+                    <div className="flex items-center gap-2 mt-0.5">
+                      <span className="bg-error-container text-on-error-container text-[10px] font-semibold px-1.5 py-0.5 rounded uppercase tracking-wider">Due in {d.daysLeft} days</span>
+                    </div>
+                  </div>
+                  <ChevronRight className="text-on-surface-variant w-5 h-5" />
+                </Link>
+              ))}
+            </div>
+          </div>
+
         </div>
       </main>
     </div>
