@@ -71,8 +71,10 @@ export default function SettingsPage() {
   };
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
-    router.push("/login");
+    // We will use a form action or just redirect if we have a client component
+    // But since this is a client component, we can import the logout action
+    const { logout } = await import('@/app/login/actions');
+    await logout();
   };
 
   if (isLoading) {

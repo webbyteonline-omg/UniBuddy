@@ -33,26 +33,43 @@ export async function signup(formData: FormData) {
   const { error } = await supabase.auth.signUp(data)
 
   if (error) {
-    redirect(`/login?error=${encodeURIComponent(error.message)}`)
+    redirect(`/signup?error=${encodeURIComponent(error.message)}`)
   }
 
-  // Success message (requires email confirmation by default in Supabase)
-  redirect('/login?message=Account created! Please check your email to verify your account before logging in. If you don\'t want email verification, you can turn it off in Supabase settings.')
+  // Without email confirmation, the user is logged in automatically. 
+  // We can just redirect to the app root.
+  revalidatePath('/', 'layout')
+  redirect('/')
 }
 
-export async function loginWithGoogle() {
+export async function resetPassword(formData: FormData) {
   const supabase = await createClient()
-  const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
-    options: {
-      // It's best to redirect to a callback route, but for now we'll just redirect to the app root
-      // Note: You must configure Google OAuth in your Supabase Dashboard!
-      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/auth/callback`,
-    }
+  const email = formData.get('email') as string
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/reset-password`,
   })
-  if (data.url) {
-    redirect(data.url)
+
+  if (error) {
+    redirect(`/forgot-password?error=${encodeURIComponent(error.message)}`)
   }
+
+  redirect('/forgot-password?message=Check your email for the password reset link.')
+}
+
+export async function updatePassword(formData: FormData) {
+  const supabase = await createClient()
+  const password = formData.get('password') as string
+
+  const { error } = await supabase.auth.updateUser({
+    password: password
+  })
+
+  if (error) {
+    redirect(`/reset-password?error=${encodeURIComponent(error.message)}`)
+  }
+
+  redirect('/login?message=Password updated successfully. You can now log in.')
 }
 
 export async function logout() {
